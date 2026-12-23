@@ -7,6 +7,9 @@ import org.json.JSONObject;
 import java.io.*;
 import java.net.*;
 import java.nio.charset.StandardCharsets;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.TimeZone;
 
 public class SupabaseClient {
     public static final String URL = "https://xaqpnzaempdonubgrynd.supabase.co";
@@ -37,7 +40,7 @@ public class SupabaseClient {
         String device=prefs.getString("device_id",null);
         String savedOwner=prefs.getString("device_owner",null);
         if(device!=null && owner.equals(savedOwner)) {
-            JSONObject patch=new JSONObject(); patch.put("last_seen_at",java.time.Instant.now().toString());
+            JSONObject patch=new JSONObject(); patch.put("last_seen_at",now());
             request("PATCH","/rest/v1/guard_devices?id=eq."+device,patch,"return=minimal",null);
             return device;
         }
@@ -64,7 +67,7 @@ public class SupabaseClient {
         request("POST","/rest/v1/guard_events",rows,"return=minimal",null);
     }
 
-    private Object request(String method,String path,JSONObject body,String prefer,String retry) throws Exception {
+    private Object request(String method,String path,Object body,String prefer,String retry) throws Exception {
         HttpURLConnection c=(HttpURLConnection)new URL(URL+path).openConnection();
         c.setRequestMethod(method); c.setConnectTimeout(15000); c.setReadTimeout(20000);
         c.setRequestProperty("apikey",KEY); c.setRequestProperty("Content-Type","application/json");
@@ -80,6 +83,7 @@ public class SupabaseClient {
         if(response.startsWith("["))return new JSONArray(response);
         return new JSONObject(response);
     }
+    private String now(){ SimpleDateFormat f=new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'"); f.setTimeZone(TimeZone.getTimeZone("UTC")); return f.format(new Date()); }
     private String read(InputStream in)throws Exception {
         if(in==null)return ""; ByteArrayOutputStream b=new ByteArrayOutputStream(); byte[] buf=new byte[4096]; int n;
         while((n=in.read(buf))!=-1)b.write(buf,0,n); return b.toString("UTF-8");
