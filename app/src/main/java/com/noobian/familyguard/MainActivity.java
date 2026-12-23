@@ -45,6 +45,7 @@ public class MainActivity extends Activity {
         requestNotificationPermission();
         scanApps();
         updateCloudStatus();
+        if (supabase.getRole().isEmpty()) showRoleDialog(); else ensureAnonymousSession();
     }
 
     private int dp(float value) {
@@ -128,8 +129,8 @@ public class MainActivity extends Activity {
         cloudLp.setMargins(0, 0, 0, dp(12));
         root.addView(cloudCard, cloudLp);
 
-        Button account = actionButton("Аккаунт и семейная синхронизация", Color.rgb(43, 105, 190));
-        account.setOnClickListener(v -> showAccountDialog());
+        Button account = actionButton("Кто вы?  •  " + (supabase.getRole().isEmpty() ? "Выбрать роль" : supabase.getRole()), Color.rgb(43, 105, 190));
+        account.setOnClickListener(v -> showRoleDialog());
         LinearLayout.LayoutParams accountLp = new LinearLayout.LayoutParams(-1, -2);
         accountLp.setMargins(0, 0, 0, dp(10));
         root.addView(account, accountLp);
@@ -193,41 +194,42 @@ public class MainActivity extends Activity {
         setContentView(root);
     }
 
-    private void showAccountDialog() {
-        LinearLayout box = new LinearLayout(this); box.setPadding(24,12,24,4); box.setOrientation(LinearLayout.VERTICAL);
-        EditText email = new EditText(this); email.setSingleLine(true); email.setHint("Email"); box.addView(email);
-        EditText password = new EditText(this); password.setSingleLine(true); password.setHint("Пароль (минимум 6 символов)"); password.setInputType(129); box.addView(password);
-        new AlertDialog.Builder(this).setTitle("Supabase — семейный аккаунт").setMessage("Создай аккаунт на своём телефоне, затем войди в тот же аккаунт на защищаемом телефоне. Используй один аккаунт на обоих устройствах.")
-            .setView(box)
-            .setPositiveButton("Войти", (d,w) -> authenticate(email.getText().toString(),password.getText().toString(),false))
-            .setNeutralButton("Создать аккаунт", (d,w) -> authenticate(email.getText().toString(),password.getText().toString(),true))
-            .setNegativeButton(supabase.isSignedIn()?"Выйти":"Закрыть",(d,w)->{ if(supabase.isSignedIn()){supabase.signOut();updateCloudStatus();} }).show();
+    private void showRoleDialog() {
+        String[] roles = {"Владелец", "Бабушка"};
+        new AlertDialog.Builder(this).setTitle("Кто вы?")
+            .setItems(roles, (dialog, which) -> {
+                supabase.setRole(roles[which]);
+                buildUi();
+                ensureAnonymousSession();
+            }).setNegativeButton("Закрыть", null).show();
     }
 
-    private void authenticate(String email,String password,boolean signup) {
-        if(email.trim().isEmpty() || password.length()<6){ message("Укажи корректный email и пароль от 6 символов."); return; }
-        cloudStatus.setText("Подключение к Supabase…");
+    private void ensureAnonymousSession() {
+        if (supabase.isSignedIn()) { updateCloudStatus(); syncFindings(); return; }
+        cloudStatus.setText("Создаём защищённое подключение…");
         io.execute(() -> {
             try {
-                org.json.JSONObject result=supabase.authenticate(email,password,signup);
+                supabase.signInAnonymously();
+                runOnUiThread(() -> { updateCloudStatus(); syncFindings(); });
+            } catch (Exception e) {
                 runOnUiThread(() -> {
-                    if(supabase.isSignedIn()){ message("Аккаунт подключён. Выполняю синхронизацию."); updateCloudStatus(); syncFindings(); }
-                    else message("Запрос принят. Если включено подтверждение email, подтверди адрес, затем войди через кнопку «Войти».");
+                    cloudStatus.setText("Облачное подключение недоступно");
+                    message("Не удалось создать анонимную сессию: " + e.getMessage());
                 });
-            } catch(Exception e){ runOnUiThread(() -> { cloudStatus.setText("Ошибка подключения к облаку"); message("Supabase: "+e.getMessage()); }); }
+            }
         });
     }
 
     private void updateCloudStatus() {
-        cloudStatus.setText(supabase.isSignedIn() ? "☁ Семейный аккаунт подключён" : "☁ Облако не подключено — войди в аккаунт");
+        cloudStatus.setText(supabase.isSignedIn() ? "☁ Устройство подключено • " + supabase.getRole() : "☁ Подключение к облаку не выполнено");
     }
 
     private void syncFindings() {
-        if(!supabase.isSignedIn()) return;
+        if(!supabase.isSignedIn()) { ensureAnonymousSession(); return; }
         cloudStatus.setText("☁ Отправка результатов проверки…");
         io.execute(() -> {
             try {
-                String device=supabase.ensureDevice(Build.MANUFACTURER+" "+Build.MODEL);
+                String device=supabase.ensureDevice(supabase.getRole()+" • "+Build.MANUFACTURER+" "+Build.MODEL);
                 supabase.uploadFindings(device,new ArrayList<>(findings));
                 runOnUiThread(() -> cloudStatus.setText("☁ Синхронизация завершена"));
             } catch(Exception e) {
