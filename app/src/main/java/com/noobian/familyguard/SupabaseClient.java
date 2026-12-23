@@ -20,6 +20,23 @@ public class SupabaseClient {
     public SupabaseClient(Context c) { prefs=c.getSharedPreferences(PREF, Context.MODE_PRIVATE); }
     public boolean isSignedIn() { return prefs.getString("access_token", null)!=null && prefs.getString("user_id", null)!=null; }
     public String userId() { return prefs.getString("user_id", null); }
+    public String getRole() { return prefs.getString("device_role", ""); }
+    public void setRole(String role) { prefs.edit().putString("device_role", role).apply(); }
+
+    public JSONObject signInAnonymously() throws Exception {
+        JSONObject body = new JSONObject();
+        body.put("data", new JSONObject());
+        JSONObject result = (JSONObject) request("POST", "/auth/v1/signup", body, null, null);
+        JSONObject user = result.optJSONObject("user");
+        if (user == null && result.has("id")) user = result;
+        if (user == null || !result.has("access_token")) {
+            throw new IOException("Supabase не вернул анонимную сессию. Проверь настройку Anonymous Sign-Ins.");
+        }
+        prefs.edit().putString("access_token", result.getString("access_token"))
+            .putString("refresh_token", result.optString("refresh_token", ""))
+            .putString("user_id", user.getString("id")).apply();
+        return result;
+    }
     public void signOut() { prefs.edit().clear().apply(); }
 
     public JSONObject authenticate(String email, String password, boolean signup) throws Exception {
