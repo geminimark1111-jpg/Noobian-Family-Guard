@@ -17,6 +17,7 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.graphics.Typeface;
 import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
 import android.view.ViewGroup;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -46,51 +47,149 @@ public class MainActivity extends Activity {
         updateCloudStatus();
     }
 
+    private int dp(float value) {
+        return (int)(value * getResources().getDisplayMetrics().density + 0.5f);
+    }
+
+    private GradientDrawable surface(int color, int radius, int strokeColor) {
+        GradientDrawable d = new GradientDrawable();
+        d.setColor(color);
+        d.setCornerRadius(dp(radius));
+        if (strokeColor != 0) d.setStroke(dp(1), strokeColor);
+        return d;
+    }
+
+    private Button actionButton(String text, int color) {
+        Button b = new Button(this);
+        b.setText(text);
+        b.setAllCaps(false);
+        b.setTextSize(15);
+        b.setTextColor(Color.WHITE);
+        b.setTypeface(null, Typeface.BOLD);
+        b.setBackground(surface(color, 16, 0));
+        b.setPadding(dp(12), dp(10), dp(12), dp(10));
+        return b;
+    }
+
     private void buildUi() {
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(28, 32, 28, 24);
-        root.setBackgroundColor(Color.rgb(12, 16, 25));
+        root.setPadding(dp(20), dp(22), dp(20), dp(12));
+        root.setBackgroundColor(Color.rgb(9, 13, 22));
+
+        LinearLayout header = new LinearLayout(this);
+        header.setOrientation(LinearLayout.VERTICAL);
+        header.setPadding(dp(20), dp(20), dp(20), dp(18));
+        header.setBackground(surface(Color.rgb(20, 29, 46), 22, Color.rgb(42, 58, 82)));
+
+        TextView eyebrow = new TextView(this);
+        eyebrow.setText("NOOBIAN  •  FAMILY SECURITY");
+        eyebrow.setTextColor(Color.rgb(111, 177, 255));
+        eyebrow.setTextSize(11);
+        eyebrow.setTypeface(null, Typeface.BOLD);
+        header.addView(eyebrow);
 
         TextView title = new TextView(this);
-        title.setText("NOOBIAN FAMILY GUARD");
-        title.setTextColor(Color.WHITE); title.setTextSize(21); title.setTypeface(null, Typeface.BOLD);
-        root.addView(title);
+        title.setText("Family Guard");
+        title.setTextColor(Color.WHITE);
+        title.setTextSize(29);
+        title.setTypeface(null, Typeface.BOLD);
+        title.setPadding(0, dp(5), 0, dp(2));
+        header.addView(title);
 
         TextView subtitle = new TextView(this);
-        subtitle.setText("Защита от подозрительных приложений");
-        subtitle.setTextColor(Color.LTGRAY); subtitle.setTextSize(14); root.addView(subtitle);
+        subtitle.setText("Защита телефона и контроль приложений");
+        subtitle.setTextColor(Color.rgb(174, 188, 210));
+        subtitle.setTextSize(13);
+        header.addView(subtitle);
+
+        LinearLayout.LayoutParams headerLp = new LinearLayout.LayoutParams(-1, -2);
+        headerLp.setMargins(0, 0, 0, dp(14));
+        root.addView(header, headerLp);
+
+        LinearLayout cloudCard = new LinearLayout(this);
+        cloudCard.setOrientation(LinearLayout.VERTICAL);
+        cloudCard.setPadding(dp(16), dp(12), dp(16), dp(12));
+        cloudCard.setBackground(surface(Color.rgb(17, 25, 39), 16, Color.rgb(39, 55, 77)));
+
+        TextView cloudLabel = new TextView(this);
+        cloudLabel.setText("СЕМЕЙНАЯ СИНХРОНИЗАЦИЯ");
+        cloudLabel.setTextColor(Color.rgb(130, 151, 180));
+        cloudLabel.setTextSize(10);
+        cloudLabel.setTypeface(null, Typeface.BOLD);
+        cloudCard.addView(cloudLabel);
 
         cloudStatus = new TextView(this);
-        cloudStatus.setTextColor(Color.rgb(140,190,255)); cloudStatus.setTextSize(13);
-        cloudStatus.setPadding(0,12,0,4); root.addView(cloudStatus);
+        cloudStatus.setTextColor(Color.rgb(142, 194, 255));
+        cloudStatus.setTextSize(13);
+        cloudStatus.setPadding(0, dp(5), 0, 0);
+        cloudCard.addView(cloudStatus);
+        LinearLayout.LayoutParams cloudLp = new LinearLayout.LayoutParams(-1, -2);
+        cloudLp.setMargins(0, 0, 0, dp(12));
+        root.addView(cloudCard, cloudLp);
 
-        Button account = new Button(this);
-        account.setText("Аккаунт и семейная синхронизация");
-        account.setOnClickListener(v -> showAccountDialog()); root.addView(account);
+        Button account = actionButton("Аккаунт и семейная синхронизация", Color.rgb(43, 105, 190));
+        account.setOnClickListener(v -> showAccountDialog());
+        LinearLayout.LayoutParams accountLp = new LinearLayout.LayoutParams(-1, -2);
+        accountLp.setMargins(0, 0, 0, dp(10));
+        root.addView(account, accountLp);
+
+        LinearLayout scanCard = new LinearLayout(this);
+        scanCard.setOrientation(LinearLayout.VERTICAL);
+        scanCard.setPadding(dp(16), dp(14), dp(16), dp(14));
+        scanCard.setBackground(surface(Color.rgb(17, 25, 39), 18, Color.rgb(39, 55, 77)));
+
+        TextView scanTitle = new TextView(this);
+        scanTitle.setText("Проверка устройства");
+        scanTitle.setTextColor(Color.WHITE);
+        scanTitle.setTextSize(17);
+        scanTitle.setTypeface(null, Typeface.BOLD);
+        scanCard.addView(scanTitle);
 
         summary = new TextView(this);
-        summary.setTextColor(Color.WHITE); summary.setTextSize(16);
-        summary.setPadding(0, 18, 0, 14); root.addView(summary);
+        summary.setTextColor(Color.rgb(183, 198, 220));
+        summary.setTextSize(13);
+        summary.setPadding(0, dp(5), 0, dp(10));
+        scanCard.addView(summary);
 
-        Button scan = new Button(this);
-        scan.setText("Проверить телефон");
-        scan.setOnClickListener(v -> scanApps()); root.addView(scan);
+        Button scan = actionButton("Проверить телефон", Color.rgb(24, 155, 111));
+        scan.setOnClickListener(v -> scanApps());
+        scanCard.addView(scan);
 
-        Button settings = new Button(this);
-        settings.setText("Настройки уведомлений");
+        Button settings = actionButton("Настройки уведомлений", Color.rgb(39, 51, 70));
         settings.setOnClickListener(v -> {
             if (Build.VERSION.SDK_INT >= 26) startActivity(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName()));
         });
-        root.addView(settings);
+        LinearLayout.LayoutParams settingsLp = new LinearLayout.LayoutParams(-1, -2);
+        settingsLp.setMargins(0, dp(8), 0, 0);
+        scanCard.addView(settings, settingsLp);
+
+        LinearLayout.LayoutParams scanLp = new LinearLayout.LayoutParams(-1, -2);
+        scanLp.setMargins(0, 0, 0, dp(12));
+        root.addView(scanCard, scanLp);
 
         TextView note = new TextView(this);
-        note.setText("Оценка риска предварительная. Название приложения само по себе не доказывает мошенничество. Не удаляйте системные приложения.");
-        note.setTextColor(Color.rgb(180, 190, 205)); note.setTextSize(12); note.setPadding(0, 12, 0, 12); root.addView(note);
+        note.setText("Важно: оценка риска предварительная. Название приложения само по себе не доказывает мошенничество. Не удаляйте системные приложения.");
+        note.setTextColor(Color.rgb(143, 157, 179));
+        note.setTextSize(11);
+        note.setPadding(dp(2), dp(2), dp(2), dp(10));
+        root.addView(note);
 
-        list = new LinearLayout(this); list.setOrientation(LinearLayout.VERTICAL);
+        list = new LinearLayout(this);
+        list.setOrientation(LinearLayout.VERTICAL);
         android.widget.ScrollView scroll = new android.widget.ScrollView(this);
-        scroll.addView(list); root.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
+        scroll.setFillViewport(false);
+        scroll.addView(list);
+        root.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
+
+        TextView owner = new TextView(this);
+        owner.setText("Владелец: Марк Цатурьян");
+        owner.setTextColor(Color.rgb(126, 145, 171));
+        owner.setTextSize(12);
+        owner.setGravity(android.view.Gravity.CENTER);
+        owner.setPadding(0, dp(12), 0, dp(4));
+        root.addView(owner, new LinearLayout.LayoutParams(-1, -2));
+
         setContentView(root);
     }
 
@@ -187,11 +286,11 @@ public class MainActivity extends Activity {
         if (findings.isEmpty()) list.addView(row("Подозрительных признаков не найдено. Это не гарантирует безопасность всех приложений.", Color.rgb(150,220,170)));
         for (AppRisk item : findings) {
             LinearLayout card = new LinearLayout(this); card.setOrientation(LinearLayout.VERTICAL);
-            card.setPadding(16,14,16,14); card.setBackgroundColor(Color.rgb(28,36,50));
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1,-2); lp.setMargins(0,0,0,12);
+            card.setPadding(dp(16),dp(14),dp(16),dp(14)); card.setBackground(surface(Color.rgb(23,32,48),18,Color.rgb(43,58,80)));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1,-2); lp.setMargins(0,0,0,dp(10));
             TextView name=row(item.label+"  •  риск "+item.score,Color.WHITE); name.setTypeface(null,Typeface.BOLD);
             card.addView(name); card.addView(row(item.packageName+"\n"+item.reason,Color.LTGRAY));
-            Button details=new Button(this); details.setText("Открыть сведения о приложении");
+            Button details=actionButton("Открыть сведения о приложении", Color.rgb(42, 57, 78));
             details.setOnClickListener(v -> startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,Uri.parse("package:"+item.packageName))));
             card.addView(details); list.addView(card,lp);
         }
