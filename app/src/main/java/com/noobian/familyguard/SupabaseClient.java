@@ -45,7 +45,7 @@ public class SupabaseClient {
             return device;
         }
         JSONObject row=new JSONObject(); row.put("owner_id",owner); row.put("device_name",name); row.put("platform","android");
-        row.put("last_seen_at",java.time.Instant.now().toString());
+        row.put("last_seen_at",now());
         JSONArray created=(JSONArray)request("POST","/rest/v1/guard_devices",row,"return=representation",null);
         String id=created.getJSONObject(0).getString("id");
         prefs.edit().putString("device_id",id).putString("device_owner",owner).apply();
