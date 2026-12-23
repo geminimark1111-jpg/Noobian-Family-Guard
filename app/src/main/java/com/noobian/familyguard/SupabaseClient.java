@@ -39,11 +39,7 @@ public class SupabaseClient {
         String owner=userId();
         String device=prefs.getString("device_id",null);
         String savedOwner=prefs.getString("device_owner",null);
-        if(device!=null && owner.equals(savedOwner)) {
-            JSONObject patch=new JSONObject(); patch.put("last_seen_at",now());
-            request("PATCH","/rest/v1/guard_devices?id=eq."+device,patch,"return=minimal",null);
-            return device;
-        }
+        if(device!=null && owner.equals(savedOwner)) return device;
         JSONObject row=new JSONObject(); row.put("owner_id",owner); row.put("device_name",name); row.put("platform","android");
         row.put("last_seen_at",now());
         JSONArray created=(JSONArray)request("POST","/rest/v1/guard_devices",row,"return=representation",null);
