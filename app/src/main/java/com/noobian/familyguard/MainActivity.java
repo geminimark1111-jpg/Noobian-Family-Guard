@@ -205,6 +205,7 @@ public class MainActivity extends Activity {
     }
 
     private void ensureAnonymousSession() {
+        if (supabase.getRole().isEmpty()) return;
         if (supabase.isSignedIn()) { updateCloudStatus(); syncFindings(); return; }
         cloudStatus.setText("Создаём защищённое подключение…");
         io.execute(() -> {
@@ -225,6 +226,7 @@ public class MainActivity extends Activity {
     }
 
     private void syncFindings() {
+        if (supabase.getRole().isEmpty()) return;
         if(!supabase.isSignedIn()) { ensureAnonymousSession(); return; }
         cloudStatus.setText("☁ Отправка результатов проверки…");
         io.execute(() -> {
