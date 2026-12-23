@@ -24,7 +24,7 @@ public class SupabaseClient {
 
     public JSONObject authenticate(String email, String password, boolean signup) throws Exception {
         JSONObject body=new JSONObject(); body.put("email",email.trim()); body.put("password",password);
-        JSONObject result=request("POST", signup?"/auth/v1/signup":"/auth/v1/token?grant_type=password",body,null,null);
+        JSONObject result=(JSONObject)request("POST", signup?"/auth/v1/signup":"/auth/v1/token?grant_type=password",body,null,null);
         JSONObject user=result.optJSONObject("user");
         if(user==null && result.has("id")) user=result;
         if(user!=null && result.has("access_token")) {
